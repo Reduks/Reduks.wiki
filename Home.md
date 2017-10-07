@@ -27,14 +27,14 @@ sealed class ReduksActions : Action<ReduksState> {
   class AddOtherName(val name: String) : ReduksActions()
 }
 
-fun Any.store() : Store<ReduksState> = Store(
-  ReduksState(""),
-  { state, action -> when(action) {
+fun Any.store() : Store<ReduksState> = reduksStore {
+  initialState = ReduksState("")
+  initialReucer = { state, action -> when(action) {
     is AddName -> ReduksState("Bloder")
     is AddOtherName -> ReduksState(action.name)
     else -> state
   }}
-)
+}
 ```
 
 This is a default way to create actions and reducers in all redux implementations, and we decided to follow these all concepts because we think it's important to let programmers build their redux architecture like javascript redux does, but Reduks also brings a new way to implement actions following the principle of single responsibility. Actions logic can be also defined in actions sealed classes.
@@ -53,8 +53,7 @@ sealed class ReduksActions : Action<ReduksState> {
   }
 }
 
-fun Any.store() : Store<ReduksState> = Store(
-  ReduksState(""),
-  { state, action -> action.action(state) }
-)
+fun Any.store() : Store<ReduksState> = reduksStore {}
 ``` 
+
+When you call ``` reduksStore<ReduksState> {} ``` it automatically creates a store instance with that typed state instance, but its reducer is a bit different, it's an implementation that will check and execute that action logic automatically, doing that you don't need to worry about implement all action types and checking it, breaking the responsibility and letting code smaller.
