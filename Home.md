@@ -57,3 +57,36 @@ fun Any.store() : Store<ReduksState> = reduksStore {}
 ``` 
 
 When you call ``` reduksStore<ReduksState> {} ``` it automatically creates a store instance with that typed state instance, but its reducer is a bit different, it's an implementation that will check and execute that action logic automatically, doing that you don't need to worry about implement all action types and checking it, breaking the responsibility and letting code smaller.
+
+## Middleware 
+
+Middlewares are redux extensions, you can develop anything with that like thunk actions. Let's implement a Logger middleware using Reduks.
+
+##### Example
+
+```kotlin
+class LoggerMiddleware<State> : Middleware<State> {
+    override fun compose(reducer: (State, Action<State>) -> State, store: Store<State>): (State, Action<State>) -> State {
+        return { state, action ->
+            Log.d("Logger", "Reducing: ${state.toString()} with action: ${action.javaClass.name}")
+            val result = reducer(state, action)
+            Log.d("Logger", "Result in: ${result.toString()}")
+            result
+        }
+    }
+}
+```
+
+This middleware will log all actions that you dispatch and you can adapt it in your store using store enhancer attribute when you declare .
+
+##### Example
+
+```kotlin
+val store by lazy {
+  reduksStore<State> {
+    enhancer = ApplyMiddleware(LoggerMiddleware())
+  }
+}
+```
+
+You can set all middlewares you want in this ApplyMiddleware Reduks support class.
